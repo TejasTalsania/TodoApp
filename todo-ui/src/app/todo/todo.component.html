@@ -1,0 +1,101 @@
+<section class="todo-shell">
+  <header class="hero">
+    <p class="eyebrow">Todo Manager</p>
+    <h1>Manage the whole list or just one selected task.</h1>
+    <p class="subcopy">Create, view, edit, and delete todos from a single workspace.</p>
+  </header>
+
+  <p *ngIf="statusMessage" class="status">{{ statusMessage }}</p>
+
+  <div class="workspace">
+    <section class="panel">
+      <h2>Create Todo</h2>
+      <div class="composer">
+        <input
+          [(ngModel)]="newTodoId"
+          type="number"
+          step="1"
+          min="1"
+          placeholder="Enter todo ID"
+          class="todo-input"
+        />
+        <input [(ngModel)]="newTodo" placeholder="Enter a new task" class="todo-input" />
+        <button (click)="addTodo()" [disabled]="isSaving" class="primary-btn">Add Todo</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>All Todos</h2>
+        <span class="count">{{ todos.length }} items</span>
+      </div>
+
+      <div *ngIf="todos.length; else emptyState" class="todo-list">
+        <article
+          *ngFor="let todo of todos"
+          class="todo-card"
+          [class.todo-card--active]="selectedTodo?.id === todo.id"
+        >
+          <div class="todo-card-body">
+            <p class="todo-id">{{ todo.id }}</p>
+            <ng-container *ngIf="editingTodoId === todo.id; else todoReadMode">
+              <textarea
+                [(ngModel)]="listEditDescription"
+                rows="3"
+                class="todo-input inline-edit-input"
+              ></textarea>
+            </ng-container>
+            <ng-template #todoReadMode>
+              <p class="todo-description">{{ todo.description }}</p>
+            </ng-template>
+
+            <div class="actions todo-card-actions">
+              <ng-container *ngIf="editingTodoId === todo.id; else rowActions">
+                <button (click)="saveListEdit(todo)" [disabled]="isSaving" class="primary-btn">Save</button>
+                <button (click)="cancelListEdit()" class="ghost-btn">Cancel</button>
+              </ng-container>
+              <ng-template #rowActions>
+                <button (click)="viewTodo(todo.id)" class="secondary-btn">View</button>
+                <button (click)="startListEdit(todo)" class="ghost-btn">Edit</button>
+                <button (click)="deleteTodo(todo.id)" class="danger-btn">Delete</button>
+              </ng-template>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <ng-template #emptyState>
+        <p class="empty-state">No todos yet. Add one to get started.</p>
+      </ng-template>
+    </section>
+
+    <section class="panel detail-panel">
+      <div class="panel-header">
+        <h2>Selected Todo</h2>
+        <button *ngIf="selectedTodo" (click)="clearSelection()" class="ghost-btn">Clear</button>
+      </div>
+
+      <div *ngIf="selectedTodo; else selectPrompt" class="detail-content">
+        <p class="todo-id">{{ selectedTodo.id }}</p>
+        <label for="editDescription">Description</label>
+        <textarea
+          id="editDescription"
+          [(ngModel)]="editDescription"
+          rows="4"
+          class="todo-input detail-input"
+        ></textarea>
+
+        <div class="actions">
+          <button (click)="updateSelectedTodo()" [disabled]="isSaving" class="primary-btn">
+            Save Changes
+          </button>
+          <button (click)="deleteTodo(selectedTodo.id)" class="danger-btn">Delete Todo</button>
+        </div>
+      </div>
+
+      <ng-template #selectPrompt>
+        <p class="empty-state">Choose an item from the list to view or edit just that todo.</p>
+      </ng-template>
+    </section>
+  </div>
+</section>
